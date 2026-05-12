@@ -137,8 +137,9 @@ async function generateWithOpenAI(payload, settings) {
 
 function buildSystemPrompt(settings) {
   return [
-    "You are helping write an email reply.",
+    "You are helping write an email.",
     `Tone: ${settings.replyTone || DEFAULT_REPLY_TONE}`,
+    "Do not copy an existing signature, footer, or quoted boilerplate unless the user explicitly asks for it.",
     "Write only the email body.",
     "Do not include a subject line or markdown."
   ].join(" ");
@@ -149,9 +150,11 @@ function buildUserPrompt(payload) {
   const threadText = payload?.threadText || "";
   const draftText = payload?.draftText || "";
   const selectedText = payload?.selectedText || "";
+  const userInstruction = payload?.userInstruction || "";
 
   return [
     `Subject: ${subject}`,
+    userInstruction ? `User instruction:\n${userInstruction}` : "",
     selectedText ? `Selected text:\n${selectedText}` : "",
     threadText ? `Email thread:\n${threadText}` : "",
     draftText ? `Existing draft:\n${draftText}` : ""

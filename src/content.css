@@ -45,3 +45,117 @@
   margin-left: 6px;
   vertical-align: middle;
 }
+
+.mail-agent-popup {
+  background: #fff;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(32, 33, 36, 0.22);
+  box-sizing: border-box;
+  color: #202124;
+  font-family: Arial, sans-serif;
+  max-width: calc(100vw - 32px);
+  min-height: 300px;
+  position: fixed;
+  width: 420px;
+  z-index: 2147483647;
+}
+
+.mail-agent-popup-header {
+  align-items: center;
+  border-bottom: 1px solid #edf0f2;
+  cursor: move;
+  display: flex;
+  height: 42px;
+  justify-content: space-between;
+  padding: 0 12px 0 14px;
+  user-select: none;
+}
+
+.mail-agent-popup-header strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mail-agent-popup-close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: #5f6368;
+  cursor: pointer;
+  display: inline-flex;
+  font: 18px/1 Arial, sans-serif;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+  width: 28px;
+}
+
+.mail-agent-popup-close:hover {
+  background: #f1f3f4;
+}
+
+.mail-agent-popup-body {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.mail-agent-popup-result {
+  border: 1px solid #dadce0;
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: #202124;
+  font: 13px/1.55 Arial, sans-serif;
+  min-height: 170px;
+  padding: 10px;
+  resize: vertical;
+  width: 100%;
+}
+
+.mail-agent-popup-result:focus {
+  border-color: #1a73e8;
+  outline: 2px solid rgba(26, 115, 232, 0.16);
+}
+
+.mail-agent-popup-status {
+  color: #5f6368;
+  font-size: 12px;
+  line-height: 1.4;
+  min-height: 18px;
+}
+
+.mail-agent-popup-actions {
+  align-items: center;
+  border-top: 1px solid #edf0f2;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 10px 14px;
+}
+
+.mail-agent-popup-actions button {
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  cursor: pointer;
+  font: 600 13px/1 Arial, sans-serif;
+  height: 32px;
+  padding: 0 12px;
+}
+
+.mail-agent-popup-regenerate {
+  background: #fff;
+  color: #3c4043;
+}
+
+.mail-agent-popup-apply {
+  background: #1a73e8;
+  border-color: #1a73e8;
+  color: #fff;
+}
+
+.mail-agent-popup-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}

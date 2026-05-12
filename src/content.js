@@ -100,33 +100,23 @@ function decorateDaouComposeAreas() {
 }
 
 async function handleDaouGenerateClick(composeRoot, button) {
-  const status = composeRoot.querySelector(`.${STATUS_CLASS}`) || document.querySelector("#write_toolbar_wrap .critical .mail-agent-status");
-  setBusy(button, status, true, "Drafting...");
-
-  try {
-    const payload = collectDaouEmailContext();
-    const response = await chrome.runtime.sendMessage({
-      type: "MAIL_AGENT_GENERATE_REPLY",
-      payload
-    });
-
-    if (!response?.ok) {
-      throw new Error(response?.error || "Failed to generate reply.");
-    }
-
-    insertTextIntoDaouEditor(response.reply);
-    setBusy(button, status, false, "Inserted");
-  } catch (error) {
-    console.error("Mail Agent failed in Daou Office", error);
-    setBusy(button, status, false, error instanceof Error ? error.message : "Failed");
-  }
+  openMailAgentPopup({
+    title: "AI Mail Draft",
+    anchor: button,
+    payload: collectDaouEmailContext(),
+    onApply: insertTextIntoDaouEditor
+  });
 }
 
 function collectDaouEmailContext() {
+  const aiInstruction = document.querySelector("#ai_draft_prompt")?.value?.trim() || "";
+  const selectedText = window.getSelection()?.toString().trim() || "";
+
   return {
     subject: document.querySelector("#subject")?.value?.trim() || document.querySelector("#mail_header_msg .txt")?.textContent?.trim() || "No subject",
-    selectedText: window.getSelection()?.toString().trim() || "",
-    draftText: readDaouEditorText(),
+    userInstruction: aiInstruction || selectedText || "Write a professional email body based on the subject.",
+    selectedText,
+    draftText: "",
     threadText: ""
   };
 }
@@ -304,11 +294,71 @@ function findFirstVisible(root, selectors) {
 }
 
 async function handleGenerateClick(composeRoot, body, button) {
-  const status = composeRoot.querySelector(`.${STATUS_CLASS}`);
-  setBusy(button, status, true, "Drafting...");
+  openMailAgentPopup({
+    title: "AI Reply Draft",
+    anchor: button,
+    payload: collectEmailContext(composeRoot, body),
+    onApply: (text) => insertTextIntoEditable(body, text)
+  });
+}
+
+function openMailAgentPopup({ title, anchor, payload, onApply }) {
+  const existing = document.querySelector(".mail-agent-popup");
+  if (existing) {
+    existing.remove();
+  }
+
+  const popup = document.createElement("section");
+  popup.className = "mail-agent-popup";
+  popup.setAttribute("role", "dialog");
+  popup.setAttribute("aria-label", title);
+  popup.innerHTML = `
+    <header class="mail-agent-popup-header">
+      <strong>${escapeHtml(title)}</strong>
+      <button type="button" class="mail-agent-popup-close" aria-label="Close">x</button>
+    </header>
+    <div class="mail-agent-popup-body">
+      <textarea class="mail-agent-popup-result" spellcheck="true" placeholder="AI가 메일 내용을 작성하는 중입니다."></textarea>
+      <div class="mail-agent-popup-status" role="status">Drafting...</div>
+    </div>
+    <footer class="mail-agent-popup-actions">
+      <button type="button" class="mail-agent-popup-regenerate">Regenerate</button>
+      <button type="button" class="mail-agent-popup-apply">본문에 적용</button>
+    </footer>
+  `;
+
+  document.body.append(popup);
+  positionPopup(popup, anchor);
+  makePopupDraggable(popup);
+
+  const result = popup.querySelector(".mail-agent-popup-result");
+  const status = popup.querySelector(".mail-agent-popup-status");
+  const closeButton = popup.querySelector(".mail-agent-popup-close");
+  const regenerateButton = popup.querySelector(".mail-agent-popup-regenerate");
+  const applyButton = popup.querySelector(".mail-agent-popup-apply");
+
+  closeButton.addEventListener("click", () => popup.remove());
+  regenerateButton.addEventListener("click", () => generateIntoPopup(payload, result, status, regenerateButton));
+  applyButton.addEventListener("click", () => {
+    const text = result.value.trim();
+    if (!text) {
+      status.textContent = "적용할 내용이 없습니다.";
+      return;
+    }
+
+    onApply(text);
+    status.textContent = "본문에 적용했습니다.";
+  });
+
+  generateIntoPopup(payload, result, status, regenerateButton);
+}
+
+async function generateIntoPopup(payload, result, status, regenerateButton) {
+  regenerateButton.disabled = true;
+  result.disabled = true;
+  status.textContent = "Drafting...";
 
   try {
-    const payload = collectEmailContext(composeRoot, body);
     const response = await chrome.runtime.sendMessage({
       type: "MAIL_AGENT_GENERATE_REPLY",
       payload
@@ -318,12 +368,55 @@ async function handleGenerateClick(composeRoot, body, button) {
       throw new Error(response?.error || "Failed to generate reply.");
     }
 
-    insertTextIntoEditable(body, response.reply);
-    setBusy(button, status, false, "Inserted");
+    result.value = response.reply;
+    status.textContent = "초안을 수정한 뒤 본문에 적용할 수 있습니다.";
   } catch (error) {
-    console.error("Mail Agent failed", error);
-    setBusy(button, status, false, error instanceof Error ? error.message : "Failed");
+    console.error("Mail Agent generation failed", error);
+    status.textContent = error instanceof Error ? error.message : "Failed";
+  } finally {
+    result.disabled = false;
+    regenerateButton.disabled = false;
+    result.focus();
   }
+}
+
+function positionPopup(popup, anchor) {
+  const rect = anchor.getBoundingClientRect();
+  const left = Math.max(16, Math.min(rect.left, window.innerWidth - 440));
+  const top = Math.max(16, Math.min(rect.bottom + 10, window.innerHeight - 360));
+  popup.style.left = `${left}px`;
+  popup.style.top = `${top}px`;
+}
+
+function makePopupDraggable(popup) {
+  const header = popup.querySelector(".mail-agent-popup-header");
+  let dragging = false;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  header.addEventListener("pointerdown", (event) => {
+    if (event.target.closest("button")) {
+      return;
+    }
+
+    dragging = true;
+    offsetX = event.clientX - popup.offsetLeft;
+    offsetY = event.clientY - popup.offsetTop;
+    header.setPointerCapture(event.pointerId);
+  });
+
+  header.addEventListener("pointermove", (event) => {
+    if (!dragging) {
+      return;
+    }
+
+    popup.style.left = `${Math.max(8, Math.min(event.clientX - offsetX, window.innerWidth - popup.offsetWidth - 8))}px`;
+    popup.style.top = `${Math.max(8, Math.min(event.clientY - offsetY, window.innerHeight - popup.offsetHeight - 8))}px`;
+  });
+
+  header.addEventListener("pointerup", () => {
+    dragging = false;
+  });
 }
 
 function collectEmailContext(composeRoot, body) {
