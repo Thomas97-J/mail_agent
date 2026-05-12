@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+.popup {
+  box-sizing: border-box;
+  min-width: 260px;
+  padding: 16px;
+}
+
+h1 {
+  color: #202124;
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+p {
+  color: #5f6368;
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0 0 14px;
+}
+
+button {
+  background: #1a73e8;
+  border: 0;
+  border-radius: 4px;
+  color: #fff;
+  cursor: pointer;
+  font: 600 13px/1 Arial, sans-serif;
+  height: 34px;
+  padding: 0 12px;
+}
+
+button:hover {
+  background: #1765cc;
+}

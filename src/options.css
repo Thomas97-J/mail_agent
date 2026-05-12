@@ -1,0 +1,92 @@
+:root {
+  color-scheme: light;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f8fafd;
+  color: #202124;
+  margin: 0;
+}
+
+.page {
+  margin: 0 auto;
+  max-width: 620px;
+  padding: 32px 20px;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 18px;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+}
+
+label {
+  display: grid;
+  gap: 7px;
+}
+
+body[data-provider="anthropic"] label:has(#openai-api-key),
+body[data-provider="anthropic"] label:has(#openai-model),
+body[data-provider="openai"] label:has(#anthropic-api-key),
+body[data-provider="openai"] label:has(#anthropic-model) {
+  opacity: 0.48;
+}
+
+label span {
+  color: #3c4043;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+input,
+select {
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font: 14px/1.4 Arial, sans-serif;
+  height: 38px;
+  padding: 0 10px;
+  width: 100%;
+}
+
+input:focus,
+select:focus {
+  border-color: #1a73e8;
+  outline: 2px solid rgba(26, 115, 232, 0.15);
+}
+
+.actions {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+button {
+  background: #1a73e8;
+  border: 0;
+  border-radius: 4px;
+  color: #fff;
+  cursor: pointer;
+  font: 600 14px/1 Arial, sans-serif;
+  height: 36px;
+  padding: 0 16px;
+}
+
+button:hover {
+  background: #1765cc;
+}
+
+#status {
+  color: #188038;
+  font-size: 13px;
+}

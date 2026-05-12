@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Mail Agent",
+  "description": "Draft email replies in Gmail with Anthropic or OpenAI.",
+  "version": "0.1.0",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://*.daouoffice.com/*",
+    "http://*.daouoffice.com/*",
+    "https://*.daouoffice.co.kr/*",
+    "http://*.daouoffice.co.kr/*",
+    "https://api.anthropic.com/*",
+    "https://api.openai.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*",
+        "https://*.daouoffice.com/*",
+        "http://*.daouoffice.com/*",
+        "https://*.daouoffice.co.kr/*",
+        "http://*.daouoffice.co.kr/*"
+      ],
+      "js": ["src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_title": "Mail Agent",
+    "default_popup": "src/popup.html"
+  },
+  "options_page": "src/options.html"
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mail Agent Options</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main class="page">
+      <h1>Mail Agent</h1>
+      <form id="settings-form" class="panel">
+        <label>
+          <span>Provider</span>
+          <select id="provider">
+            <option value="anthropic">Anthropic</option>
+            <option value="openai">OpenAI</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Anthropic API Key</span>
+          <input id="anthropic-api-key" type="password" autocomplete="off" placeholder="sk-ant-...">
+        </label>
+
+        <label>
+          <span>Anthropic Model</span>
+          <select id="anthropic-model">
+            <option value="claude-sonnet-4-20250514">Claude Sonnet 4</option>
+            <option value="claude-3-5-haiku-20241022">Claude Haiku 3.5</option>
+            <option value="claude-3-7-sonnet-20250219">Claude Sonnet 3.7</option>
+          </select>
+        </label>
+
+        <label>
+          <span>OpenAI API Key</span>
+          <input id="openai-api-key" type="password" autocomplete="off" placeholder="sk-...">
+        </label>
+
+        <label>
+          <span>OpenAI Model</span>
+          <select id="openai-model">
+            <option value="gpt-5.5">GPT-5.5</option>
+            <option value="gpt-5.4">GPT-5.4</option>
+            <option value="gpt-5.4-mini">GPT-5.4 mini</option>
+            <option value="gpt-5.4-nano">GPT-5.4 nano</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Reply Tone</span>
+          <input id="tone" type="text" autocomplete="off" value="clear, concise, and helpful">
+        </label>
+
+        <div class="actions">
+          <button type="submit">Save</button>
+          <span id="status" role="status"></span>
+        </div>
+      </form>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
